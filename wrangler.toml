@@ -1,0 +1,19 @@
+name = "driveway-crew"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "drivewaycrew"
+database_id = "PASTE_ID_HERE"
+
+[vars]
+TIMEZONE = "America/Los_Angeles"
+SERVICE_ZIPS = ""   # e.g. "92101,92103"; empty means any ZIP
+
+[observability]
+enabled = true
