@@ -46,13 +46,14 @@ function calendarFile(b) {
   const a = el("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), download: "booking.ics" });
   a.click(); URL.revokeObjectURL(a.href);
 }
-const STATUS = { held: "Waiting for payment", paid: "Confirmed", done: "Completed", refund_due: "Cancelled, refund pending", refunded: "Cancelled and refunded", expired: "Not paid in time, so the time was released" };
+const STATUS = { held: "Waiting for payment", paid: "Confirmed", done: "Completed", refund_due: "Cancelled, refund pending", refunded: "Cancelled and refunded", expired: "Not booked: this time was released" };
 async function booking(token) {
   const b = await api("booking/" + token);
   app.replaceChildren(el("h1", {}, STATUS[b.status] || b.status),
     el("div", { className: "box" }, el("p", {}, `${b.name}: ${b.service}`), el("p", {}, when(b.starts)),
       b.status === "paid" && el("p", {}, `Due when done: ${money(b.balance)}`), el("small", {}, "Bookmark this page. It is your private booking link.")),
     b.status === "held" && button("Check payment again", () => booking(token)),
+    b.status === "held" && button("Release this time", async () => { await api("booking/" + token, "POST", {}); location.hash = "#/"; }, true),
     b.status === "paid" && button("Add to calendar", () => calendarFile(b)),
     b.cancellable && button("Cancel booking", async () => { if (confirm("Cancel and refund the deposit?")) { await api("booking/" + token, "POST", {}); await booking(token); } }, true),
     el("p", {}, el("a", { href: "#/" }, "Book another job")));

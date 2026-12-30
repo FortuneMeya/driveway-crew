@@ -56,3 +56,10 @@ test("a late payment for a retaken slot is refunded", async () => {
   assert.equal(refunds, 1);
   assert.equal((await call("booking/" + firstToken)).body.status, "refunded");
 });
+
+test("backing out of checkout frees the time", async () => {
+  const { call } = setup();
+  await call("book", { method: "POST", data: person });
+  await call("booking/" + token(), { method: "POST" });
+  assert.equal((await call("menu")).body.slots.length, 1);
+});

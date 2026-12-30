@@ -55,6 +55,11 @@ export async function manage(req, env, token) {
     return json({ status: b.status, starts: b.starts, service: s?.name || b.service, balance: s ? s.price - s.deposit : null, name: who.name, cancellable });
   }
   if (req.method === "POST") {
+    // Backing out of checkout frees the time. A payment that still arrives is handled by the webhook.
+    if (b.status === "held") {
+      await env.DB.prepare("UPDATE bookings SET status='expired' WHERE id=? AND status='held'").bind(b.id).run();
+      return json({});
+    }
     if (!cancellable) fail(409, `Online cancellation closes ${CANCEL_HOURS} hours before. Please contact us.`);
     // Claim the cancellation first so two clicks can't refund twice.
     const r = await env.DB.prepare("UPDATE bookings SET status='refund_due' WHERE id=? AND status='paid'").bind(b.id).run();
